@@ -1,0 +1,28 @@
+# Day 1 notes
+
+## Project goal
+A tool that reads web server logs and flags scraper bots,
+so small site owners can review and block them.
+
+## Log line breakdown
+Example line:
+203.0.113.7 - - [26/Nov/2026:10:15:32 +0500] "GET /login HTTP/1.1" 404 512 "-" "python-requests/2.31"
+
+- 203.0.113.7: the address of the computer that made the request
+- [26/Nov/2026:10:15:32 +0500]: date and time of the request
+- "GET /login HTTP/1.1": method, page asked for, protocol
+- 404: status code, the page was not found
+- 512: bytes the server sent back
+- "-": referrer, where the visitor came from (none here)
+- "python-requests/2.31": user-agent, the software making the request
+
+## Status codes
+200 OK, 301 redirect, 403 forbidden, 404 not found, 500 server error
+
+## Why bots look different
+
+A bot sends requests continuously and very fast, and often hits the same
+pages again and again. A person browses slowly, clicks a few pages, and
+pauses between clicks. Bots also tend to use a script as their user-agent
+(like python-requests), have no referrer, and ask for pages that don't exist.
+One log line proves nothing. A bot is spotted by its pattern across many lines.

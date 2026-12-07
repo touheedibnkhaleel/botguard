@@ -26,3 +26,24 @@ pages again and again. A person browses slowly, clicks a few pages, and
 pauses between clicks. Bots also tend to use a script as their user-agent
 (like python-requests), have no referrer, and ask for pages that don't exist.
 One log line proves nothing. A bot is spotted by its pattern across many lines.
+
+## Problem statement
+BotGuard reads web server access logs and flags visitors that behave like
+scraper bots, so small site owners can review and block them. It never
+blocks automatically and it explains why each visitor was flagged.
+
+## Definitions
+- Visitor: all requests from one IP address (and user-agent) in the log.
+- Bot (for this project): a visitor that sends many requests very quickly,
+  often to many different pages, often with a script user-agent or no referrer.
+- Human: a visitor with a normal browser, slower and irregular requests.
+
+## Scope
+- In scope: scraper / aggressive crawler detection from access logs.
+- Out of scope (future work): login attacks, spam sign-ups, live blocking.
+
+## Labeling plan
+Main data: a public labeled dataset (source: TBD).
+Extra test data: simulated traffic on a site I own, with known labels.
+Labels will come from the dataset or from how I generated the traffic,
+not from rules built on the model's own features.

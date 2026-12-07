@@ -1,3 +1,6 @@
-.DS_Store
+ß.DS_Store
 __pycache__/
 .ipynb_checkpoints/
+data/*.log
+data/*.csv
+data/*.zip

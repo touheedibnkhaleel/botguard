@@ -47,3 +47,24 @@ Main data: a public labeled dataset (source: TBD).
 Extra test data: simulated traffic on a site I own, with known labels.
 Labels will come from the dataset or from how I generated the traffic,
 not from rules built on the model's own features.
+
+## Observations from the data
+
+- Some user-agents contain bot names such as Googlebot, bingbot and
+  AhrefsBot. These are bots that announce themselves, so I can treat
+  them as bots.
+- Googlebot appears in two forms: a desktop version and a mobile version
+  that starts with an Android/Chrome description. A rule must look for
+  "bot" in the text, not only for "Chrome" or "Mobile".
+- The busiest IPs make thousands of requests, far more than a typical visitor.
+- The other top user-agents are ordinary browsers (Chrome, Firefox), which
+  look like human visitors.
+
+## Caution about labels
+
+- A bot can lie about its user-agent, so a bot pretending to be Chrome would
+  be labelled "human" by this rule. This is a known limitation.
+- If I label by user-agent, I must not give the model the user-agent as a
+  feature. The model should learn from behaviour only (request count, speed,
+  pages visited), otherwise it just relearns my labeling rule.
+  Bot keywords used for labeling: bot, spider, crawler, crawl, slurp

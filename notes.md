@@ -84,3 +84,94 @@ alone is not a good measure here.
 
 Limitation: bots that hide behind a normal browser name are labelled as
 persons, so "person" means "not a declared bot".
+
+## Feature ideas (guesses to test later)
+
+Each feature is one number per visitor (one IP). These are my guesses
+about how bots differ from people. I will test them in Task 7.
+
+1. request_count: how many requests the visitor made.
+   Guess: bots make more requests than people.
+
+2. requests_per_minute: request_count divided by the minutes between the
+   visitor's first and last request.
+   Guess: bots go faster.
+
+3. unique_pages: how many different pages (path values) the visitor asked for.
+   Guess: crawlers visit many different pages, people visit a few.
+
+4. avg_gap_seconds: average time between one request and the next.
+   Guess: bots have shorter gaps.
+
+5. gap_std_seconds: how much those gaps vary (standard deviation).
+   Guess: bots are regular (small variation), people are uneven.
+
+6. error_share: share of requests with a status of 400 or above.
+   Guess: bots hit more missing pages. (Needs checking, because my sample
+   may contain few errors.)
+
+7. static_share: share of requests for images, CSS and JavaScript files.
+   Guess: browsers load these along with pages, bots often skip them.
+
+8. no_referrer_share: share of requests with a "-" referrer.
+   Guess: bots jump straight to pages, people arrive by clicking links.
+
+## Rule
+The user-agent is NOT used as a feature, because I built the bot labels
+from it. Using it would let the model copy my labeling rule.
+
+## Notes
+- Visitors with only one request have no gaps, so features 4 and 5 will
+  be empty for them. I will decide how to handle this when I build them.
+- Some guesses may be wrong. For example, Googlebot crawls politely and
+  slowly, so speed may not separate it well. Testing will show.
+
+  ## Observation: request counts are very uneven
+Median visitor makes 3 requests, but the busiest makes 12,332 (mean 30.7).
+Over 25% of visitors made only 1 request, so features based on gaps between
+requests will be empty for them. I may only model visitors with a minimum
+number of requests.
+
+## Feature: error_share
+Built as the share of a visitor's requests with status 400-599.
+497 of 6,510 visitors (7.6%) have at least one error. Most visitors have 0,
+so the feature is sparse. Quick check against labels: (write your result).
+
+
+## Result: error_share is weak
+Average error share: people 2.0%, bots 2.4%. Visitors with any error:
+people 7.4%, bots 10.5%. The difference is small, so this feature alone
+does not separate bots from people. Decide whether to keep it in Task 7.
+
+
+## Result: no_referrer_share is strong
+Average no-referrer share: people 52%, bots 96%. Bots almost never send a
+referrer, because they fetch pages directly. Many people also have none,
+so it cannot decide alone. Values are mostly 0 or 1 because many visitors
+have only 1-2 requests.
+
+## Result: static_share is moderate
+Average static share: people 10.6%, bots 2.6%. Direction matches my guess
+(bots skip images and scripts), but values are low overall (median 0),
+probably because this site serves few static files through this server.
+
+## Fix: static_share rule
+First version (extensions only) missed folder-based static files such as
+/image/ and /static/ and fonts like .woff2. Updated rule counts a request as
+static if the path starts with /image/, /static/ or /settings/logo, or
+contains a static file extension. New result: (add your numbers).
+
+## Result: static_share is strong (after fixing the rule)
+Rule: a request is static if the path starts with /image/, /static/ or
+/settings/logo, or contains a static file extension.
+Average static share: people 86%, bots 6%. Browsers load page assets
+automatically, crawlers usually do not.
+Limitation: the folder names are specific to this site, so the rule needs
+changing for other sites. A bot that loads assets would hide from it.
+
+## Result: requests_per_minute (opposite of my guess)
+Median: people 2.0, bots 0.04. I guessed bots would be faster, but the
+declared bots (Googlebot, bingbot, AhrefsBot) crawl slowly and spread out
+over a long time, while people make short bursts. Span is clipped to at
+least 1 minute (option B). Limitation: aggressive bots that hide behind a
+browser name are labelled as people, which affects this result.

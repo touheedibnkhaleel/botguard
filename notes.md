@@ -68,3 +68,19 @@ not from rules built on the model's own features.
   feature. The model should learn from behaviour only (request count, speed,
   pages visited), otherwise it just relearns my labeling rule.
   Bot keywords used for labeling: bot, spider, crawler, crawl, slurp
+
+## Visitor definition
+Visitor = one IP address. Reason: simple, and I can group all requests per IP.
+My sample has 6,510 visitors from 200,000 requests.
+
+## Labels
+Rule: a visitor is a bot (1) if any of its requests has a user-agent
+containing bot, spider, crawler, crawl or slurp. Otherwise person (0).
+
+Result: 6,015 persons, 495 bots (7.6%). 4 visitors had mixed agents.
+
+Baseline: a model that always says "person" is 92.4% accurate, so accuracy
+alone is not a good measure here.
+
+Limitation: bots that hide behind a normal browser name are labelled as
+persons, so "person" means "not a declared bot".

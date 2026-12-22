@@ -175,3 +175,15 @@ declared bots (Googlebot, bingbot, AhrefsBot) crawl slowly and spread out
 over a long time, while people make short bursts. Span is clipped to at
 least 1 minute (option B). Limitation: aggressive bots that hide behind a
 browser name are labelled as people, which affects this result.
+
+
+## Result: gap features separate strongly
+Median average gap: people 6.6 s, bots 1,775 s. Declared bots crawl slowly,
+so they have large gaps. An aggressive bot hiding behind a browser name
+would look like a person here, which is a limitation.
+
+## Decision: train only on visitors with 3+ requests (option A)
+Visitors with fewer than 3 requests show no rhythm (no gap standard deviation),
+so I exclude them. 3,309 of 6,510 visitors remain: 2,875 people and 434 bots
+(13.1% bots). 88% of bots are kept. New lazy baseline: 86.9% accuracy.
+Limitation: the model will not judge visitors with only 1-2 requests.

@@ -187,3 +187,11 @@ Visitors with fewer than 3 requests show no rhythm (no gap standard deviation),
 so I exclude them. 3,309 of 6,510 visitors remain: 2,875 people and 434 bots
 (13.1% bots). 88% of bots are kept. New lazy baseline: 86.9% accuracy.
 Limitation: the model will not judge visitors with only 1-2 requests.
+
+
+## Feature comparison (provisional, to confirm on filtered table)
+Best: static_share, avg_gap_seconds, no_referrer_share
+(gap_std_seconds and requests_per_minute also strong).
+Weakest: error_share (2.0% vs 2.4%).
+Overlap: gap and speed features describe the same idea (timing);
+request_count and unique_pages both describe volume.

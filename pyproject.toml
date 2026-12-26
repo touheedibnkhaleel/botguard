@@ -1,0 +1,9 @@
+[project]
+name = "botguard"
+version = "0.1.0"
+description = "Flags bot-like visitors from web server access logs"
+requires-python = ">=3.10"
+dependencies = ["pandas", "scikit-learn", "joblib", "matplotlib", "numpy"]
+
+[tool.setuptools]
+packages = ["botguard"]

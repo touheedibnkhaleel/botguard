@@ -4,3 +4,6 @@ __pycache__/
 data/*.log
 data/*.csv
 data/*.zip
+.DS_Store
+models/
+reports/*.csv

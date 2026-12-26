@@ -220,3 +220,79 @@ request_count and unique_pages both describe volume.
   threshold on the test set.
 - A false alarm costs the owner a review (or a lost customer if blocked
   blindly). A missed bot keeps crawling. BotGuard only flags, so ___.
+
+  ## Error analysis (random forest, test split)
+- 2 false alarms. One is a Firefox 17 agent (a 2012 browser in a 2019 log)
+  with no images and no referrer: probably a hidden bot my label missed.
+  The other may be Google rendering traffic. To verify with hostnames.
+- 6 missed bots, including the busiest crawler (12,332 requests). It is the
+  only fast bot (40 requests/minute); the model learned that bots are slow.
+  Several others load images like a browser (static share 0.6-0.7).
+- The model has learned "slow, no images, no referrer means bot". It is
+  weakest on fast bots, which are the kind an owner most wants to catch.
+
+## Cross-validation (5-fold)
+Logistic regression F1 0.934, decision tree 0.920, random forest 0.944,
+spread 0.02-0.03. The models are tied within noise. I choose the random
+forest as default for its higher precision (0.965), because a false alarm
+costs a review or a lost customer.
+
+## Error analysis (user-agents checked)
+- False alarms: one is Google-AMPHTML (an automated Google fetcher whose name
+  has no "bot", so my label rule missed it). The other is an old Firefox 17
+  agent with no images or referrer and 7-minute gaps, possibly a hidden bot
+  (unverified). So precision is likely understated: some "false alarms" are
+  label errors, not model errors.
+- Missed bots: all six are declared crawlers (Googlebot x2, AhrefsBot x3,
+  YandexBot). The busiest Googlebot is the only fast bot (40 requests/min);
+  the model learned that bots are slow. Several others load static files.
+- The model learned "slow, no images, no referrer = bot", not "bot" itself.
+  It is weakest on fast bots and on bots that fetch assets.
+
+## Hostname check (client_hostname.csv)
+Only 2.3% of 258,445 lookups resolved; most are home ISPs, so failure to
+resolve proves nothing. Of 21 Googlebot-agent visitors, 5 resolved and all 5
+went to googlebot.com (genuine). The other 16 are unverified, not fake.
+Neither false alarm has a hostname, so they stay unverified. I use the file
+only as partial confirmation, not to create labels.
+
+## Feature importance (random forest)
+static_share 0.307, requests_per_minute 0.220, gap_std_seconds 0.199,
+avg_gap_seconds 0.106, no_referrer_share 0.065, unique_pages 0.052,
+request_count 0.043, error_share 0.008.
+- The three timing features hold 0.525 together, so timing matters most as
+  a group; they overlap and share the credit.
+- no_referrer_share is strong alone but adds little beyond static_share.
+- error_share is almost unused, which matches my early finding.
+- Importance shows what the model uses, not what makes a visitor a bot.
+
+## Feature importance: two measures disagree
+Built-in importance: static_share 0.307, requests_per_minute 0.220,
+gap_std_seconds 0.199, avg_gap_seconds 0.106, no_referrer_share 0.065.
+Permutation importance (F1 drop on test set): static_share 0.688,
+no_referrer_share 0.306, all others <= 0.015.
+- The timing features are correlated, so shuffling one is compensated by
+  the others; permutation importance understates them.
+- Predictions depend mainly on static_share and no_referrer_share, which
+  matches my two-condition rule (97.9% vs forest 98.8%).
+- Limitation: a bot that loads images and sends a referrer would look like
+  a person. (Ablation result: ___)
+- Importance shows what the model uses, not what causes bot behaviour.
+
+## Ablation (random forest, 5-fold CV)
+| Features | Precision | Recall | F1 |
+|---|---|---|---|
+| All 8 | 0.965 | 0.924 | 0.944 |
+| Static + referrer only | 0.894 | 0.970 | 0.930 |
+| Timing only | 0.915 | 0.852 | 0.881 |
+| All except static + referrer | 0.927 | 0.852 | 0.888 |
+
+- Two features come within noise of all eight (F1 0.930 vs 0.944), but with
+  more false alarms.
+- Timing alone and the six non-static/referrer features each reach about
+  0.88, so the signal is redundant across feature groups.
+- Permutation importance overstated static_share and no_referrer_share,
+  because correlated timing features compensate when one is shuffled.
+- All of this measures separation of declared, slow crawlers from people. It
+  does not show robustness to a fast bot or one that loads images and sends
+  referrers. I keep all 8 features for the best precision.

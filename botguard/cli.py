@@ -17,7 +17,7 @@ def analyze(logfile, model_path, threshold, max_lines, hash_ips):
     rate = len(df) / max(n_read, 1)
     print(f"Lines read: {n_read} | parsed: {len(df)} ({rate:.1%})", file=sys.stderr)
     if rate < 0.9:
-        print("WARNING: many lines did not match. Is this the nginx/Apache combined format?",
+        print("WARNING: many lines did not parse. Is this the combined log format?",
               file=sys.stderr)
 
     bundle = load_bundle(model_path)
@@ -25,7 +25,8 @@ def analyze(logfile, model_path, threshold, max_lines, hash_ips):
     if X.empty:
         sys.exit(f"No visitors with {MIN_REQUESTS}+ requests found.")
 
-    out = pd.DataFrame({"bot_probability": bundle["model"].predict_proba(X)[:, 1]}, index=X.index)
+    out = pd.DataFrame({"bot_probability": bundle["model"].predict_proba(X)[:, 1]},
+                       index=X.index)
     out["flagged"] = out["bot_probability"] >= threshold
     out["reasons"] = [explain(X.loc[ip], bundle) for ip in out.index]
     out = out.sort_values("bot_probability", ascending=False)

@@ -195,3 +195,28 @@ Best: static_share, avg_gap_seconds, no_referrer_share
 Weakest: error_share (2.0% vs 2.4%).
 Overlap: gap and speed features describe the same idea (timing);
 request_count and unique_pages both describe volume.
+
+
+## Models (80/20 stratified split, random_state=42, 662 test visitors, 87 bots)
+
+| Model | Accuracy | Precision | Recall | F1 |
+|---|---|---|---|---|
+| Lazy (always person) | 0.869 | 0 | 0 | 0 |
+| Simple rule | 0.979 | 0.951 | 0.885 | 0.917 |
+| Logistic regression | 0.989 | 0.944 | 0.977 | 0.960 |
+| Decision tree | 0.967 | 0.822 | 0.954 | 0.883 |
+| Random forest | 0.988 | 0.976 | 0.931 | 0.953 |
+
+- A simple two-condition rule already reaches 97.9%, so ML adds about one
+  point here. Polite crawlers are easy to spot by behaviour.
+- Logistic regression missed the fewest bots (2). Random forest raised the
+  fewest false alarms (2). The decision tree was worst (18 false alarms).
+- The test set has only 87 bots, so differences of a few visitors between
+  models are not conclusive. I confirm with 5-fold cross-validation.
+- The rule's features were chosen after comparing group averages that
+  included test visitors, so the rule has a mild advantage.
+- Threshold experiment (random forest, exploratory only): 0.3 gave 3 FP and
+  3 FN, 0.5 gave 2 FP and 6 FN, 0.7 gave 2 FP and 10 FN. I did not tune the
+  threshold on the test set.
+- A false alarm costs the owner a review (or a lost customer if blocked
+  blindly). A missed bot keeps crawling. BotGuard only flags, so ___.

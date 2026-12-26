@@ -1,0 +1,17 @@
+LICENSE
+README.md
+pyproject.toml
+botguard/__init__.py
+botguard/cli.py
+botguard/features.py
+botguard/labels.py
+botguard/model.py
+botguard/parser.py
+botguard/train.py
+botguard.egg-info/PKG-INFO
+botguard.egg-info/SOURCES.txt
+botguard.egg-info/dependency_links.txt
+botguard.egg-info/requires.txt
+botguard.egg-info/top_level.txt
+tests/test_features.py
+tests/test_parser.py

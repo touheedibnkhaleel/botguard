@@ -296,3 +296,44 @@ no_referrer_share 0.306, all others <= 0.015.
 - All of this measures separation of declared, slow crawlers from people. It
   does not show robustness to a fast bot or one that loads images and sends
   referrers. I keep all 8 features for the best precision.
+
+## Generalisation test (later slice of the same log)
+A slice of 200,000 lines from a later period (2h of one day), excluding
+visitors seen in training: 2,856 visitors, 56 bots (2.0%).
+
+| | Test split | Later slice |
+|---|---|---|
+| Precision | 0.976 | 0.750 |
+| Recall | 0.931 | 0.536 |
+| F1 | 0.953 | 0.625 |
+
+- The model missed 26 of 56 bots and raised 10 false alarms. Accuracy of
+  98.7% is misleading because only 2% of visitors are bots.
+- 56 bots is a small sample, so these numbers are uncertain by several
+  points, but the drop is large.
+- Likely causes (not tested): a different mix of bots, bots that load images
+  or send referrers, and label noise from user-agent-only labels.
+- Same site, same log file: this tests drift over time, not a different
+  website. A different site would probably score lower.
+- I report this as is and did not tune the model on this slice.
+
+
+2. **It generalises worse over time.** Training covers about 5 hours of early
+   morning traffic (13% bots among visitors with 3+ requests); the later test
+   slice covers 1h20m of afternoon traffic (2% bots). Recall fell from 0.93
+   to 0.54 and precision from 0.98 to 0.75. Three things changed together:
+   (a) the shorter window, which caps measured gaps (cutting training data
+   to 80 minutes roughly halved bot gaps, 1,783 s to 850 s); (b) time of day,
+   since later bots are still faster than morning bots even at the same
+   window length (125 s vs 850 s); and (c) the bot share, which lowers
+   precision because false alarms weigh more when bots are rare. I could not
+   separate the causes. Use logs of similar length and traffic mix to the
+   training data.
+
+
+## Window-length check
+Training window: 00:26 to 05:33 UTC (5h07m). Cut to the first 80 minutes:
+428 visitors, 186 bots (43%); bot median gap 850 s (full sample 1,783 s,
+later slice 125 s). Window length explains part of the drift, not all of it.
+Bot share also differs: 13% in training, 43% in the early window, 2% in the
+later slice, which lowers precision on bot-poor traffic.

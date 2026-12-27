@@ -1,5 +1,6 @@
 import argparse
 import hashlib
+import secrets
 import sys
 import pandas as pd
 
@@ -8,7 +9,9 @@ from .model import explain, load_bundle
 from .parser import parse_log
 
 
-def hash_ip(ip, salt="botguard"):
+def hash_ip(ip, salt):
+    """Pseudonymise an IP. The salt is random per run, so IDs cannot be reversed
+    by hashing all IPv4 addresses, and cannot be linked across runs."""
     return hashlib.sha256((salt + ip).encode()).hexdigest()[:12]
 
 
@@ -31,7 +34,8 @@ def analyze(logfile, model_path, threshold, max_lines, hash_ips):
     out["reasons"] = [explain(X.loc[ip], bundle) for ip in out.index]
     out = out.sort_values("bot_probability", ascending=False)
     if hash_ips:
-        out.index = out.index.map(hash_ip)
+        salt = secrets.token_hex(16)      # random per run, never printed or saved
+        out.index = out.index.map(lambda ip: hash_ip(ip, salt))
     return out.rename_axis("visitor")
 
 
@@ -45,7 +49,8 @@ def main(argv=None):
     a.add_argument("--max-lines", type=int, default=None)
     a.add_argument("--top", type=int, default=20)
     a.add_argument("--out", help="write full results to this CSV")
-    a.add_argument("--hash-ips", action="store_true", help="hash IPs in the output")
+    a.add_argument("--hash-ips", action="store_true",
+                   help="replace IPs with random-salted IDs (not linkable across runs)")
     args = p.parse_args(argv)
 
     res = analyze(args.logfile, args.model, args.threshold, args.max_lines, args.hash_ips)

@@ -1,7 +1,7 @@
 import io
 import pandas as pd
 import streamlit as st
-
+import secrets
 from botguard.cli import hash_ip
 from botguard.features import build_features
 from botguard.model import explain, load_bundle
@@ -23,7 +23,8 @@ if up:
     res["reasons"] = [explain(X.loc[i], bundle) for i in res.index]
     res = res.sort_values("bot_probability", ascending=False)
     if mask:
-        res.index = res.index.map(hash_ip)
+        salt = secrets.token_hex(16)
+        res.index = res.index.map(lambda ip: hash_ip(ip, salt))
     flagged = res[res["bot_probability"] >= threshold]
     st.metric("Flagged visitors", f"{len(flagged)} of {len(res)}")
     st.dataframe(flagged)

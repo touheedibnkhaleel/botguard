@@ -10,7 +10,7 @@ gap, gap standard deviation). User-agent is not an input.
 
 ## Training data
 First 200,000 lines of one e-commerce access log (Kaggle, eliasdabbas),
-___ to ___. 3,309 visitors with 3+ requests: 2,875 labelled person,
+22 January 2019, 00:26 to 05:33 UTC (about 5 hours). 3,309 visitors with 3+ requests: 2,875 labelled person,
 434 labelled bot (13.1%). Labels: a visitor is a bot if any user-agent
 contains bot, spider, crawler, crawl or slurp.
 
